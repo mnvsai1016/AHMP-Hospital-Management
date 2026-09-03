@@ -14,8 +14,7 @@ if (isset($_POST['submit'])) {
         $uip = $_SERVER['REMOTE_ADDR'];
         $status = 1;
         mysqli_query($con, "insert into userlog(uid,username,userip,status) values('" . $_SESSION['id'] . "','" . $_SESSION['login'] . "','$uip','$status')");
-        $uri = rtrim(dirname($_SERVER['PHP_SELF']), '/\\');
-        header("location:http://$host$uri/$extra");
+        header("Location: dashboard.php");
         exit();
     } else {
         $_SESSION['login'] = $_POST['username'];
@@ -23,10 +22,7 @@ if (isset($_POST['submit'])) {
         $status = 0;
         mysqli_query($con, "insert into userlog(username,userip,status) values('" . $_SESSION['login'] . "','$uip','$status')");
         $_SESSION['errmsg'] = "Invalid username or password";
-        $extra = "user-login.php";
-        $host  = $_SERVER['HTTP_HOST'];
-        $uri  = rtrim(dirname($_SERVER['PHP_SELF']), '/\\');
-        header("location:http://$host$uri/$extra");
+        header("Location: user-login.php");
         exit();
     }
 }
