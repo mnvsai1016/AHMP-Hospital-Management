@@ -1,133 +1,98 @@
-# Hospital Management System (HMS) with Integrated AI/ML Health Risk Analytics
+# 🏥 AHMP — Advanced Hospital Management Portal
 
-An enterprise-grade **Hospital Management System (HMS)** built with PHP, MySQL, and an integrated **Machine Learning Disease Risk Stratification Engine** in Python.
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-00c9a7?style=for-the-badge&logo=render)](https://ahmp-hospital.onrender.com/index.html)
+[![PHP](https://img.shields.io/badge/PHP-8.2-777bb4?style=for-the-badge&logo=php)](https://www.php.net/)
+[![MySQL](https://img.shields.io/badge/MySQL-Cloud%20Database-4479a1?style=for-the-badge&logo=mysql)](https://aiven.io/)
+[![Docker](https://img.shields.io/badge/Docker-Ready-2496ed?style=for-the-badge&logo=docker)](https://www.docker.com/)
+
+An enterprise-grade, cloud-native **Advanced Hospital Management Portal (AHMP)** built with modern PHP, Apache, MySQL, Docker, and integrated **AI Behavioral Risk Analytics**.
+
+🌐 **Live Website:** [https://ahmp-hospital.onrender.com/index.html](https://ahmp-hospital.onrender.com/index.html)
 
 ---
 
-## 🌟 Key Features
+## 🌟 Key Features & Modules
 
-### 1. 🤖 Admin-Only AI Risk Analytics Dashboard (`/hms/admin/ai-dashboard.php`)
-- **UCI Kaggle Clinical Dataset**: Trained on 1,025 patient records across 14 clinical attributes (BP, Cholesterol, ECG, Blood Sugar, Max HR, ST Depression, Chest Pain Type).
-- **Automated Model Evaluation**: Features real-time visual graphs (Confusion Matrix, ROC Curve, Feature Importance) and model performance cards (**Accuracy: 79.55%, Precision: 95.45%, Recall: 72.41%, F1-Score: 82.35%, ROC-AUC: 87.93%**).
-- **Interactive Risk Prediction**: Allows administrators/clinicians to run live risk assessments for registered patients.
-- **Key Risk Drivers & What-If Simulator**: Identifies top clinical risk factors contributing to patient vulnerability.
-- **Medical Decision-Support Disclaimer**: Prominently highlights that predictions are strictly decision-support tools and not direct diagnoses.
+### 1. 🤖 AI Appointment No-Show Risk & Patient Reminder Engine (`/hms/admin/ai-dashboard.php`)
+- **Automated Hospital-Wide Triage Queue**: Evaluates every consultation in real-time based on historical attendance rates, scheduling lead days, appointment time slots (early morning, late evening), day of week, and clinical departments.
+- **Dynamic 0–100% Risk Scoring**: Stratifies appointments into **Low Risk (0–30%)**, **Moderate Risk (31–60%)**, and **High Risk (61–100%)**.
+- **⚡ 1-Click Auto-Dispatch Reminder**: Admin can batch-send personalized confirmation notifications to all at-risk patients at once.
+- **Direct Patient Confirmation**: At-risk patients receive interactive confirmation cards on their dashboard to confirm attendance with 1 click.
 
-### 2. 🚨 Immediate Emergency High-Risk Alert System (`tbl_alerts`)
-- If a patient's AI Health Risk Assessment indicates **Critical High Risk (>= 50% or >= 75%)**, the system automatically dispatches an **Immediate Emergency Health Alert**.
-- Red warning banners are displayed on both the **Doctor Dashboard** and **Patient Dashboard** notifying them of urgent clinical follow-up requirements.
-- Historical AI risk assessments are recorded in `tbl_ai_predictions` in the MySQL database.
+### 2. 🛏️ Hospital Bed & Inpatient Room Allocation System (`/hms/admin/manage-beds.php` & `/hms/my-bed.php`)
+- **Live Visual Ward Bed Matrix**: Color-coded interactive bed map across ICU, Cardiology Ward, Deluxe Suite Wing, and General Ward (🟢 Available, 🔴 Occupied with Patient Name & Length of Stay).
+- **Inpatient Admission & Discharge Workflows**: Allocate beds to registered patients with admission timestamps, daily rates ($/day), and attending physicians. 1-click discharge frees beds immediately.
+- **Patient "My Bed & Room" Portal**: Inpatients view their allocated room, bed number, attending care team, nurse duty station, and daily rate.
 
-### 3. 🛡️ Role-Based Access Control (RBAC) & Security
-- **Admin Role**: System-wide management (Users, Doctors, Patients, Appointments, Session Logs) + Exclusive access to the **AI Risk Analytics Portal**.
-- **Doctor Role**: Manage patient consultations, log medical records (`tblmedicalhistory`), view appointments, receive high-risk patient alerts.
-- **Patient Role**: Book appointments, view history, access medical records, view emergency health notifications.
+### 3. 🛡️ Role-Based Portals (Admin, Doctor, Patient)
+- **Administrator Portal (`/hms/admin/`)**: Complete hospital oversight — staff credentials, clinical departments, patient directory, date-range audit reports, session logs, bed matrix, and AI Risk Engine.
+- **Doctor Portal (`/hms/doctor/`)**: Daily consultation queues, patient medical charts, vitals logging (BP, Blood Sugar, Temp, Weight), digital prescriptions, and emergency health risk alerts.
+- **Patient Portal (`/hms/`)**: Book consultations, review medical history, manage profiles, confirm appointment reminders, and view inpatient room assignments.
 
-### 4. 📅 Appointment Conflict Prevention
-- Real-time double-booking prevention ensures doctors cannot be booked at the exact same date and time slot.
+### 4. 🚑 24/7 Clinical Support, Help Center & Emergency Protocol (108)
+- **Knowledge Base & Help Guide**: Role-specific walkthroughs and FAQs for Patients, Clinicians, and Administrators.
+- **24/7 Clinical Helpdesk**: Toll-free inquiry lines (`1800-123-AHMP`), direct hospital desk submission forms, and department extensions.
+- **Emergency Center**: 1-click direct dialing for national ambulance dispatch (`108` / `102`) and casualty trauma desks.
+
+---
+
+## 👥 Pre-Loaded Clinical Dataset
+
+* **25 Indian Doctors** across 12 clinical specializations (*Cardiology, Neurology, Orthopedics, Pediatrics, Dermatology, General Medicine, Gynecology, Gastroenterology, Oncology, Ophthalmology, ENT, Pulmonology*).
+* **150 Registered Indian Patients** with complete clinical profiles, addresses, blood groups, and phone numbers.
+* **120 Clinical Consultations** categorized across past completed visits and upcoming consultations.
+* **291 Medical History & Vitals Records** logged.
+
+---
+
+## 🔑 Login Credentials Reference
+
+| Role | Portal URL | Username / Email | Password |
+|---|---|---|---|
+| **🛡️ Administrator** | [`/hms/admin/index.php`](https://ahmp-hospital.onrender.com/hms/admin/index.php) | `mnvsai1016` | `mnvs@1016` |
+| **🛡️ Backup Admin** | [`/hms/admin/index.php`](https://ahmp-hospital.onrender.com/hms/admin/index.php) | `admin` | `Test@12345` |
+| **👨‍⚕️ Doctor** | [`/hms/doctor/index.php`](https://ahmp-hospital.onrender.com/hms/doctor/index.php) | `rajesh.sharma@medicare.in` *(or any doctor)* | `Test@123` |
+| **👤 Patient** | [`/hms/user-login.php`](https://ahmp-hospital.onrender.com/hms/user-login.php) | `test@gmail.com` *(or any patient)* | `Test@123` |
 
 ---
 
 ## 🏗️ System Architecture
 
 ```
-[ Frontend: HTML5 / Bootstrap / jQuery ]
-               │
-               ▼
-[ Core Web App: PHP (Local Dev Server / Apache) ] <---> [ Database: MySQL (hms) ]
-               │                                            ▲
-               ▼ (HTTP REST API)                            │ (Saved Predictions & Alerts)
-[ ML Microservice: Python 3.12 / Flask (Port 5000) ] ───────┘
-  ├── Data: Kaggle UCI Heart Disease CSV
-  ├── Model: scikit-learn RandomForest Classifier (model.pkl, scaler.pkl)
-  └── Static: Confusion Matrix, ROC Curve, Feature Importance Graphs
+[ Frontend: HTML5 / Modern CSS Design System / SVG Icons / Bootstrap ]
+                               │
+                               ▼
+     [ Core Application: PHP 8.2 Apache Docker Container ]
+                               │
+        ┌──────────────────────┴──────────────────────┐
+        ▼                                             ▼
+[ Cloud MySQL: Aiven SSL Engine ]          [ AI Dynamic Scoring Engine ]
+   ├── users (150 patients)                    ├── Behavioral Attendance
+   ├── doctors (25 specialists)                ├── Lead Time Dynamics
+   ├── appointment (120 visits)                ├── Slot & Department Factors
+   ├── tbl_beds & allocations                  └── Real-Time Triage Queue
+   └── tbl_alerts & predictions
 ```
 
 ---
 
-## 🚀 Quick Start Setup Instructions
+## 🚀 Local Setup Instructions
 
-### 1. Database Setup (MySQL)
-1. Start MySQL daemon via XAMPP Control Panel or command line:
-   ```cmd
-   C:\xampp\mysql\bin\mysqld.exe --defaults-file="C:\xampp\mysql\bin\my.ini"
-   ```
-2. Create database `hms` and import schema:
-   ```powershell
-   & "C:\xampp\mysql\bin\mysql.exe" -u root -e "CREATE DATABASE IF NOT EXISTS hms;"
-   Get-Content "SQL File\hms.sql" | & "C:\xampp\mysql\bin\mysql.exe" -u root hms
-   ```
-
-### 2. Python Machine Learning API Service Setup
-1. Train the ML model (generates `model.pkl`, `scaler.pkl`, `metrics.json`, and chart PNGs):
+### 1. Database Setup (XAMPP / MySQL)
+1. Start MySQL daemon via XAMPP Control Panel.
+2. Import `hospital/hms_production.sql`:
    ```bash
-   python ml_service/train_model.py
-   ```
-2. Start the Flask ML REST API service (Port 5000):
-   ```bash
-   python ml_service/app.py
+   mysql -u root -e "CREATE DATABASE IF NOT EXISTS hms;"
+   mysql -u root hms < hospital/hms_production.sql
    ```
 
-### 3. PHP Web Application Setup
-Start PHP development server serving the `hospital` folder on Port 8000:
-```cmd
-C:\xampp\php\php.exe -S localhost:8000 -t "c:\Users\Mnvsai\Desktop\KLA Projects\Hospital Management System\hospital"
+### 2. Run Local PHP Server
+```bash
+php -S localhost:8000 -t hospital/
 ```
+Open **`http://localhost:8000/index.html`** in your browser.
 
 ---
 
-## 🌐 Application URLs & Credentials
-
-| Module | URL | Default Credentials |
-| :--- | :--- | :--- |
-| **Landing Page** | [http://localhost:8000/index.html](http://localhost:8000/index.html) | N/A |
-| **Admin Portal** | [http://localhost:8000/hms/admin/index.php](http://localhost:8000/hms/admin/index.php) | `admin` / `Test@12345` |
-| **AI Analytics Dashboard** | [http://localhost:8000/hms/admin/ai-dashboard.php](http://localhost:8000/hms/admin/ai-dashboard.php) | Admin Only |
-| **Doctor Portal** | [http://localhost:8000/hms/doctor/index.php](http://localhost:8000/hms/doctor/index.php) | `test@demo.com` / `Test@123` |
-| **Patient Portal** | [http://localhost:8000/hms/user-login.php](http://localhost:8000/hms/user-login.php) | `test@gmail.com` / `Test@123` |
-
----
-
-## 🔌 ML REST API Specification (Port 5000)
-
-### `GET /health`
-- **Response**: `{ "status": "online", "model_loaded": true }`
-
-### `GET /api/metrics`
-- **Response**: Model training evaluation metrics, dataset dimensions, feature importances, and disclaimer.
-
-### `POST /api/predict`
-- **Request Body**:
-  ```json
-  {
-    "age": 58,
-    "sex": 1,
-    "cp": 0,
-    "trestbps": 145,
-    "chol": 260,
-    "fbs": 0,
-    "thalach": 130,
-    "exang": 1,
-    "oldpeak": 1.8,
-    "ca": 1
-  }
-  ```
-- **Response**:
-  ```json
-  {
-    "status": "success",
-    "prediction": 1,
-    "risk_probability": 84.5,
-    "risk_level": "Critical High Risk",
-    "alert_triggered": true,
-    "alert_message": "CRITICAL ALERT: High heart disease risk detected (>75%). Immediate clinical follow-up required!",
-    "key_risk_drivers": ["Elevated Resting BP (145 mmHg)", "High Serum Cholesterol (260 mg/dl)"],
-    "disclaimer": "DISCLAIMER: This Machine Learning health risk assessment is strictly an automated decision-support tool..."
-  }
-  ```
-
----
-
-## ⚕️ Medical Decision-Support Disclaimer
-
-> **DISCLAIMER**: The Machine Learning model integrated into this system is an automated clinical decision-support and administrative risk stratification tool. It is intended strictly for educational, analytical, and risk prioritization purposes. **It does NOT replace professional medical diagnosis, prescription, or clinical judgment.** All high-risk patient flags must be evaluated by a certified medical practitioner.
+## 📄 License
+This project is developed for educational, clinical research, and hospital operational management purposes.
