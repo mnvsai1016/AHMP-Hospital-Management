@@ -1,92 +1,87 @@
-# 🏥 AHMP — Advanced Hospital Management Portal
+# AHMP — Advanced Hospital Management Portal
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Render-00c9a7?style=for-the-badge&logo=render)](https://ahmp-hospital.onrender.com/index.html)
-[![PHP](https://img.shields.io/badge/PHP-8.2-777bb4?style=for-the-badge&logo=php)](https://www.php.net/)
-[![MySQL](https://img.shields.io/badge/MySQL-Cloud%20Database-4479a1?style=for-the-badge&logo=mysql)](https://aiven.io/)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ed?style=for-the-badge&logo=docker)](https://www.docker.com/)
+A full-stack hospital management web application built with PHP, MySQL, and Docker. It helps hospitals manage day-to-day operations smoothly across three main user roles: **Patients**, **Doctors**, and **Administrators**, while including an automated AI risk analysis engine to flag appointment no-shows and manage inpatient room allocations.
 
-An enterprise-grade, cloud-native **Advanced Hospital Management Portal (AHMP)** built with modern PHP, Apache, MySQL, Docker, and integrated **AI Behavioral Risk Analytics**.
-
-🌐 **Live Website:** [https://ahmp-hospital.onrender.com/index.html](https://ahmp-hospital.onrender.com/index.html)
+🌐 **Live Demo:** [https://ahmp-hospital.onrender.com/index.html](https://ahmp-hospital.onrender.com/index.html)  
+📦 **GitHub Repository:** [https://github.com/mnvsai1016/AHMP-Hospital-Management](https://github.com/mnvsai1016/AHMP-Hospital-Management)
 
 ---
 
-## 🌟 Key Features & Modules
+## 💡 Why This Project?
 
-### 1. 🤖 AI Appointment No-Show Risk & Patient Reminder Engine (`/hms/admin/ai-dashboard.php`)
-- **Automated Hospital-Wide Triage Queue**: Evaluates every consultation in real-time based on historical attendance rates, scheduling lead days, appointment time slots (early morning, late evening), day of week, and clinical departments.
-- **Dynamic 0–100% Risk Scoring**: Stratifies appointments into **Low Risk (0–30%)**, **Moderate Risk (31–60%)**, and **High Risk (61–100%)**.
-- **⚡ 1-Click Auto-Dispatch Reminder**: Admin can batch-send personalized confirmation notifications to all at-risk patients at once.
-- **Direct Patient Confirmation**: At-risk patients receive interactive confirmation cards on their dashboard to confirm attendance with 1 click.
-
-### 2. 🛏️ Hospital Bed & Inpatient Room Allocation System (`/hms/admin/manage-beds.php` & `/hms/my-bed.php`)
-- **Live Visual Ward Bed Matrix**: Color-coded interactive bed map across ICU, Cardiology Ward, Deluxe Suite Wing, and General Ward (🟢 Available, 🔴 Occupied with Patient Name & Length of Stay).
-- **Inpatient Admission & Discharge Workflows**: Allocate beds to registered patients with admission timestamps, daily rates ($/day), and attending physicians. 1-click discharge frees beds immediately.
-- **Patient "My Bed & Room" Portal**: Inpatients view their allocated room, bed number, attending care team, nurse duty station, and daily rate.
-
-### 3. 🛡️ Role-Based Portals (Admin, Doctor, Patient)
-- **Administrator Portal (`/hms/admin/`)**: Complete hospital oversight — staff credentials, clinical departments, patient directory, date-range audit reports, session logs, bed matrix, and AI Risk Engine.
-- **Doctor Portal (`/hms/doctor/`)**: Daily consultation queues, patient medical charts, vitals logging (BP, Blood Sugar, Temp, Weight), digital prescriptions, and emergency health risk alerts.
-- **Patient Portal (`/hms/`)**: Book consultations, review medical history, manage profiles, confirm appointment reminders, and view inpatient room assignments.
-
-### 4. 🚑 24/7 Clinical Support, Help Center & Emergency Protocol (108)
-- **Knowledge Base & Help Guide**: Role-specific walkthroughs and FAQs for Patients, Clinicians, and Administrators.
-- **24/7 Clinical Helpdesk**: Toll-free inquiry lines (`1800-123-AHMP`), direct hospital desk submission forms, and department extensions.
-- **Emergency Center**: 1-click direct dialing for national ambulance dispatch (`108` / `102`) and casualty trauma desks.
+Traditional hospital management systems can feel fragmented and cumbersome. I designed AHMP to bring everything into one unified, easy-to-use interface:
+1. **Patients** can self-register, find specialists, book consultations, review their medical history, and check their allocated bed/room details.
+2. **Doctors** have a clean daily workspace to view their appointment schedule, review patient history, log vitals (blood pressure, blood sugar, weight), and write digital prescriptions.
+3. **Administrators** can oversee hospital staff, manage clinical departments, monitor real-time bed occupancy across wards, and run the automated **Appointment No-Show Risk Engine**.
 
 ---
 
-## 👥 Pre-Loaded Clinical Dataset
+## 🚀 Key Modules & Features
 
-* **25 Indian Doctors** across 12 clinical specializations (*Cardiology, Neurology, Orthopedics, Pediatrics, Dermatology, General Medicine, Gynecology, Gastroenterology, Oncology, Ophthalmology, ENT, Pulmonology*).
-* **150 Registered Indian Patients** with complete clinical profiles, addresses, blood groups, and phone numbers.
-* **120 Clinical Consultations** categorized across past completed visits and upcoming consultations.
-* **291 Medical History & Vitals Records** logged.
+### 1. 🤖 AI Appointment No-Show Risk Engine
+* Analyzes upcoming patient consultations in the background.
+* Calculates a risk score from **0% to 100%** using factors such as:
+  * Patient's past attendance and missed appointment history
+  * Advance booking lead time (days between booking and consultation)
+  * Appointment time slot (early morning, late evening) and day of the week
+  * Clinical department type
+* Classifies appointments into **Low Risk**, **Moderate Risk**, and **High Risk**.
+* Gives administrators a **1-click button to auto-dispatch reminders** directly to at-risk patients' dashboards.
+* Patients can confirm their attendance with a single click.
+
+### 2. 🛏️ Hospital Bed & Room Allocation Center
+* Visual, color-coded bed matrix showing live occupancy across different hospital wards:
+  * **Intensive Care Unit (ICU)**
+  * **Cardiology Special Care Ward**
+  * **Executive Deluxe Suite Wing**
+  * **General Medical Ward**
+* Green indicators for **Available** beds, Red for **Occupied** beds (displaying patient name and admission date).
+* Seamless patient admission and 1-click discharge workflows.
+* Inpatients can log into their portal to view their assigned ward, room number, daily rate, attending physician, and nurse station contact.
+
+### 3. 👥 Pre-Loaded Practical Indian Dataset
+To make testing realistic right out of the box, the database comes pre-populated with:
+* **25 Doctors** across 12 medical specializations (Cardiology, Neurology, Pediatrics, Orthopedics, General Medicine, Dermatology, etc.)
+* **150 Patients** with authentic demographic details, addresses, and blood groups
+* **120 Appointments** distributed across completed and upcoming visits
+* **291 Medical History & Vitals Records**
 
 ---
 
-## 🔑 Login Credentials Reference
+## 🔑 Login Credentials for Testing
 
-| Role | Portal URL | Username / Email | Password |
+| Portal | Login Page | Username / Email | Password |
 |---|---|---|---|
 | **🛡️ Administrator** | [`/hms/admin/index.php`](https://ahmp-hospital.onrender.com/hms/admin/index.php) | `mnvsai1016` | `mnvs@1016` |
 | **🛡️ Backup Admin** | [`/hms/admin/index.php`](https://ahmp-hospital.onrender.com/hms/admin/index.php) | `admin` | `Test@12345` |
-| **👨‍⚕️ Doctor** | [`/hms/doctor/index.php`](https://ahmp-hospital.onrender.com/hms/doctor/index.php) | `rajesh.sharma@medicare.in` *(or any doctor)* | `Test@123` |
-| **👤 Patient** | [`/hms/user-login.php`](https://ahmp-hospital.onrender.com/hms/user-login.php) | `test@gmail.com` *(or any patient)* | `Test@123` |
+| **👨‍⚕️ Doctor Portal** | [`/hms/doctor/index.php`](https://ahmp-hospital.onrender.com/hms/doctor/index.php) | `rajesh.sharma@medicare.in` *(or any doctor)* | `Test@123` |
+| **👤 Patient Portal** | [`/hms/user-login.php`](https://ahmp-hospital.onrender.com/hms/user-login.php) | `test@gmail.com` *(or any patient)* | `Test@123` |
 
 ---
 
-## 🏗️ System Architecture
+## 🛠️ Technology Stack
 
-```
-[ Frontend: HTML5 / Modern CSS Design System / SVG Icons / Bootstrap ]
-                               │
-                               ▼
-     [ Core Application: PHP 8.2 Apache Docker Container ]
-                               │
-        ┌──────────────────────┴──────────────────────┐
-        ▼                                             ▼
-[ Cloud MySQL: Aiven SSL Engine ]          [ AI Dynamic Scoring Engine ]
-   ├── users (150 patients)                    ├── Behavioral Attendance
-   ├── doctors (25 specialists)                ├── Lead Time Dynamics
-   ├── appointment (120 visits)                ├── Slot & Department Factors
-   ├── tbl_beds & allocations                  └── Real-Time Triage Queue
-   └── tbl_alerts & predictions
-```
+* **Frontend:** HTML5, Modern CSS Design System, Responsive Bootstrap, Custom Vector SVG Icons
+* **Backend:** PHP 8.2 (Apache)
+* **Database:** MySQL 8.0 (with SSL cloud support on Aiven)
+* **Deployment & Containerization:** Docker on Render.com with automated CI/CD from GitHub
 
 ---
 
-## 🚀 Local Setup Instructions
+## 💻 Running the Project Locally
 
-### 1. Database Setup (XAMPP / MySQL)
-1. Start MySQL daemon via XAMPP Control Panel.
-2. Import `hospital/hms_production.sql`:
+If you want to run this project on your local machine using XAMPP:
+
+### 1. Database Setup
+1. Start MySQL in your XAMPP control panel.
+2. Open phpMyAdmin or your MySQL terminal, create a database named `hms`, and import the file:
    ```bash
    mysql -u root -e "CREATE DATABASE IF NOT EXISTS hms;"
    mysql -u root hms < hospital/hms_production.sql
    ```
 
-### 2. Run Local PHP Server
+### 2. Start the PHP Server
+Navigate to the project root and run:
 ```bash
 php -S localhost:8000 -t hospital/
 ```
@@ -94,5 +89,12 @@ Open **`http://localhost:8000/index.html`** in your browser.
 
 ---
 
-## 📄 License
-This project is developed for educational, clinical research, and hospital operational management purposes.
+## 📞 Support & Emergency Desk
+The landing page includes interactive quick-access modals for:
+* **Help & Knowledge Base:** Step-by-step role guides for Patients, Doctors, and Staff
+* **24/7 Support Desk:** Inquiries form and hospital desk contact details
+* **Emergency (108):** Direct trauma helpline and ambulance dispatch info
+
+---
+
+Developed by **M.N.V. Sai** as a comprehensive Hospital Management Platform.
