@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in | AHMP</title>
+  <link rel="stylesheet" href="/css/portal.css">
+  <script type="module" src="/js/login.js"></script>
+</head>
+<body class="login-page">
+  <a class="brand" href="/">AHMP <span>Hospital Management</span></a>
+  <main class="login-panel">
+    <nav class="roles" aria-label="Choose your portal">
+      <a href="?role=patient" data-role="patient">Patient</a>
+      <a href="?role=doctor" data-role="doctor">Doctor</a>
+      <a href="?role=admin" data-role="admin">Administrator</a>
+    </nav>
+    <h1 id="title">Sign in</h1>
+    <div id="auth-form"></div>
+    <p id="notice" role="status"></p>
+    <p class="auth-links" id="auth-links"></p>
+  </main>
+</body>
+</html>

@@ -698,7 +698,7 @@
     <div class="cards-grid">
 
         <!-- PATIENT PORTAL -->
-        <a href="hms/user-login.php" class="role-card patient" target="_self">
+        <a href="/login.html?role=patient" class="role-card patient" target="_self">
             <!-- Icon Header -->
             <div class="card-icon-area">
                 <span class="pattern-circle"></span>
@@ -748,7 +748,7 @@
         </a>
 
         <!-- DOCTOR PORTAL -->
-        <a href="hms/doctor/index.php" class="role-card doctor" target="_self">
+        <a href="/login.html?role=doctor" class="role-card doctor" target="_self">
             <div class="card-icon-area">
                 <span class="pattern-circle"></span>
                 <span class="pattern-circle"></span>
@@ -794,7 +794,7 @@
         </a>
 
         <!-- ADMIN PORTAL -->
-        <a href="hms/admin/index.php" class="role-card admin" target="_self">
+        <a href="/login.html?role=admin" class="role-card admin" target="_self">
             <!-- AI tag -->
             <div class="ai-tag"><i class="fa-solid fa-brain" style="margin-right:5px;"></i> AI Risk Engine Active</div>
 
@@ -920,7 +920,7 @@
         </div>
         <div class="custom-modal-footer">
             <button type="button" class="btn-modal-close" onclick="closeModal('helpModal')">Close</button>
-            <a href="hms/user-login.php" class="btn-modal-primary" style="text-decoration:none;">Go to Patient Portal</a>
+            <a href="/login.html?role=patient" class="btn-modal-primary" style="text-decoration:none;">Go to Patient Portal</a>
         </div>
     </div>
 </div>
@@ -1126,13 +1126,29 @@ function closeModalOnBackdrop(event, id) {
         closeModal(id);
     }
 }
-function handleSupportSubmit(event) {
+async function handleSupportSubmit(event) {
     event.preventDefault();
-    var name = document.getElementById('supp_name').value;
-    var fb = document.getElementById('supportFeedback');
-    fb.style.display = 'block';
-    fb.innerHTML = 'Thank you, ' + name + '! Your inquiry has been registered with the AHMP Clinical Support Desk. A hospital officer will review it promptly.';
-    document.getElementById('supportInquiryForm').reset();
+    const form = event.currentTarget;
+    const feedback = document.getElementById('supportFeedback');
+    const button = document.getElementById('supp_submit_btn');
+    const { api } = await import('/js/ui.js');
+    button.disabled = true;
+    feedback.setAttribute('role', 'status');
+    feedback.style.display = 'block';
+    feedback.textContent = 'Sending inquiry…';
+    try {
+        await api('/contact', 'POST', {
+            name: document.getElementById('supp_name').value,
+            email: document.getElementById('supp_email').value,
+            message: document.getElementById('supp_subject').value + '\n\n' + document.getElementById('supp_msg').value
+        });
+        feedback.textContent = 'Your inquiry has been sent to the hospital desk.';
+        form.reset();
+    } catch (error) {
+        feedback.textContent = error.message;
+    } finally {
+        button.disabled = false;
+    }
 }
 </script>
 

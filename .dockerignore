@@ -1,5 +1,8 @@
 .git
 .gitignore
 .dockerignore
-hospital/scratch_seed.sql
-ml_service/__pycache__
+node_modules
+.env
+.env.*
+SQL File
+ml_service
