@@ -224,20 +224,25 @@ async function render() {
   const active = ++generation;
   const items = menu[user.role];
   const requested = location.hash.slice(1);
+  const previousPage = page;
   page = Object.hasOwn(items, requested) ? requested : 'dashboard';
-  title.textContent = items[page];
-  nav.replaceChildren(...Object.entries(items).map(([key, label]) =>
-    el('a', { href: `#${key}`, 'aria-current': key === page ? 'page' : undefined }, label)));
-  notice(status, 'Loading…');
+  const sectionChanged = previousPage !== page;
+  if (sectionChanged) {
+    title.textContent = items[page];
+    nav.replaceChildren(...Object.entries(items).map(([key, label]) =>
+      el('a', { href: `#${key}`, 'aria-current': key === page ? 'page' : undefined }, label)));
+    if (previousPage) title.focus();
+  }
+  notice(status, `Loading ${items[page].toLowerCase()}…`);
   content.replaceChildren();
   try {
     const view = await views[page]();
     if (active !== generation) return;
-    content.replaceChildren(...view);
+    content.replaceChildren(el('div', { class: sectionChanged ? 'page-enter' : undefined }, ...view));
     notice(status, '');
   } catch (error) {
     if (active !== generation) return;
-    if (error.status === 401) location.replace(`/login.html?role=${user.role}`);
+    if (error.status === 401) location.replace(page === 'booking' ? '/login.html?role=patient&next=booking' : `/login.html?role=${user.role}`);
     else notice(status, error.message, true);
   }
 }
@@ -256,6 +261,6 @@ try {
   window.addEventListener('hashchange', render);
   await render();
 } catch (error) {
-  if (error.status === 401) location.replace('/login.html');
+  if (error.status === 401) location.replace(location.hash === '#booking' ? '/login.html?role=patient&next=booking' : '/login.html');
   else notice(status, error.message, true);
 }

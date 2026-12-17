@@ -25,7 +25,9 @@ button:disabled { cursor: wait; opacity: .65; }
 aside { background: #e8eff5; padding: 1.25rem .8rem; border-right: 1px solid var(--border); }
 aside nav { display: grid; gap: .25rem; }
 aside a { padding: .65rem .75rem; text-decoration: none; color: #173651; border-radius: .45rem; }
-aside a[aria-current] { color: white; background: var(--teal); }
+aside a:hover { background: #d9e8ef; }
+aside a[aria-current] { color: white; background: var(--teal); font-weight: 700; }
+aside a:focus-visible, #title:focus-visible { outline: 2px solid #135e70; outline-offset: 2px; }
 #workspace { padding: clamp(1rem, 3vw, 2.5rem); }
 h1 { margin-top: .65rem; font-size: clamp(1.65rem, 4vw, 2.3rem); }
 h2 { font-size: 1.2rem; }

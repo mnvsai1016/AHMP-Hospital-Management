@@ -1,10 +1,21 @@
-import { api, el, form, notice } from './ui.js';
+import { api, notice } from './ui.js';
 
-const status = el('p', { role: 'status' });
-document.querySelector('#contact-form').append(form([
-  ['name', 'Full name'], ['email', 'Email', 'email'], ['phone', 'Phone', 'tel'], ['message', 'Message', 'textarea'],
-], 'Send inquiry', async (values, node) => {
-  await api('/contact', 'POST', values);
-  node.reset();
-  notice(status, 'Your inquiry has been sent to the hospital desk.');
-}, {}, status));
+const form = document.querySelector('#contact-form');
+const status = document.querySelector('#contact-status');
+const submit = form.querySelector('button[type="submit"]');
+
+form.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  submit.disabled = true;
+  notice(status, 'Sending inquiry…');
+  const { name, email, phone, subject, message } = Object.fromEntries(new FormData(form));
+  try {
+    await api('/contact', 'POST', { name, email, phone, message: subject.trim() ? `${subject.trim()}\n\n${message}` : message });
+    form.reset();
+    notice(status, 'Your inquiry has been sent to the hospital desk.');
+  } catch (error) {
+    notice(status, error.message, true);
+  } finally {
+    submit.disabled = false;
+  }
+});

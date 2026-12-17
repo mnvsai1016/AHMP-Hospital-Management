@@ -3,15 +3,57 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Contact | AHMP</title>
-  <link rel="stylesheet" href="/css/portal.css">
+  <title>Contact | AHMP Hospital</title>
+  <link rel="stylesheet" href="/css/public.css">
+  <link rel="stylesheet" href="/css/page-motion.css">
+  <script type="module" src="/js/public-navigation.js"></script>
   <script type="module" src="/js/contact.js"></script>
 </head>
-<body class="login-page">
-  <a class="brand" href="/">AHMP <span>Hospital Management</span></a>
-  <main class="login-panel">
-    <h1>Contact the hospital</h1>
-    <div id="contact-form"></div>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/" aria-label="AHMP Hospital home">
+        <span class="brand-mark" aria-hidden="true">+</span>
+        <span>AHMP <span class="brand-name">Hospital</span></span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="/services.html">Services</a>
+        <a href="/contact.html" aria-current="page">Contact</a>
+        <button type="button" class="portal-trigger" aria-haspopup="dialog" aria-controls="role-picker">Sign in</button>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell section page page-enter">
+    <header class="page-heading">
+      <h1>Contact the hospital</h1>
+      <p>Send an inquiry about appointments, accounts, or hospital services.</p>
+    </header>
+    <div class="contact-layout">
+      <section class="contact-details" aria-labelledby="desk-title">
+        <h2 id="desk-title">Hospital desk</h2>
+        <p><a href="mailto:support@ahmp.org.in">support@ahmp.org.in</a></p>
+        <section id="emergency" aria-labelledby="emergency-title">
+          <h2 id="emergency-title">Emergency information</h2>
+          <p>For ambulance assistance, <a href="tel:108">call 108</a>.</p>
+        </section>
+      </section>
+      <form id="contact-form" class="contact-form" aria-labelledby="inquiry-title">
+        <h2 id="inquiry-title">Send an inquiry</h2>
+        <label>Full name <input name="name" autocomplete="name" required maxlength="255"></label>
+        <label>Email <input name="email" type="email" autocomplete="email" required maxlength="255"></label>
+        <label>Phone (optional) <input name="phone" type="tel" autocomplete="tel" inputmode="numeric" pattern="[0-9]{7,15}" title="Use 7 to 15 digits"></label>
+        <label>Subject (optional) <input name="subject" maxlength="150"></label>
+        <label>Message <textarea name="message" rows="5" required maxlength="4800"></textarea></label>
+        <button class="button" type="submit">Send inquiry</button>
+        <p id="contact-status" role="status"></p>
+      </form>
+    </div>
   </main>
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <span class="footer-brand">AHMP Hospital</span>
+    </div>
+  </footer>
 </body>
 </html>
