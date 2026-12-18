@@ -56,6 +56,11 @@ button.secondary { background: #e6f0f4; color: #173651; }
 .occupied { color: #a52433; }
 dialog { border: 1px solid var(--border); border-radius: .75rem; max-width: min(95vw, 50rem); width: 100%; }
 dialog::backdrop { background: #12284499; }
+@media print {
+  body:has(dialog.invoice[open]) > :not(dialog.invoice) { display: none; }
+  dialog.invoice[open] { position: static; max-height: none; border: 0; width: 100%; }
+  dialog.invoice button, dialog.invoice::backdrop { display: none; }
+}
 @media (max-width: 700px) {
   .portal-layout { display: block; }
   aside { border: 0; padding: .65rem; }

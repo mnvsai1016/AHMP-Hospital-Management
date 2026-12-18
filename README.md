@@ -25,6 +25,16 @@ For patient and doctor password recovery, set `PUBLIC_URL`, `SMTP_URL` and `MAIL
 
 The Docker image starts the Node.js application on port 8000 by default and connects to your existing MySQL server. Pass database settings through environment variables. Set `DB_CA_FILE` to a mounted CA certificate for a TLS-verified connection to a remote database. The container uses secure session cookies, so serve it over HTTPS through your reverse proxy.
 
-## Risk tools
+## Booking and consultation invoices
+
+The booking form checks a doctor's booked times for the selected date. Bookings and cancellations notify other open forms on the same server, with a five-second refresh for reconnects and other instances. Availability reflects appointment bookings. The portal does not maintain a clinical duty roster.
+
+Booking locks the patient and doctor rows, checks both schedules, then writes the appointment and consultation invoice in one InnoDB transaction. Patients and administrators can open the invoice under **Appointments** and print it. Changing the doctor's fee does not change an existing invoice. Cancelling the appointment voids the billed amount. Startup also creates invoices for historical appointments with recorded fees.
+
+## Local regression check
+
+Use a disposable local database named `ahmp_qa_...`. Seed it with `npm run db:seed` and start the app against that database. In a second terminal with the same `DB_*` and `PORT` settings, run `node tests/portal-integration.mjs`. The suite creates test accounts and appointments and briefly installs a database trigger to verify rollback when invoicing fails.
+
+## Appointment risk tools
 
 The appointment dashboard scores upcoming appointments using recorded attendance, booking lead time, specialty, and appointment day and time. Doctor-entered outcomes distinguish completed visits from no-shows. The separate Flask heart-risk experiment remains in `ml_service/`.

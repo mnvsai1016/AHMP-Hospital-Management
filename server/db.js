@@ -33,6 +33,26 @@ export async function transaction(work) {
 }
 
 export async function migrate() {
+  await query(`CREATE TABLE IF NOT EXISTS app_invoices (
+    appointment_id INT PRIMARY KEY, patient_name VARCHAR(255), doctor_name VARCHAR(255),
+    amount DECIMAL(12,2), issued_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+  ) ENGINE=InnoDB`);
+  for (const [name, column] of [['idx_doctor_day', 'doctorId'], ['idx_patient_day', 'userId']]) {
+    const exists = await one(`SELECT 1 AS present FROM information_schema.statistics
+      WHERE table_schema=DATABASE() AND table_name='appointment' AND index_name=? LIMIT 1`, [name]);
+    if (exists) continue;
+    try {
+      await query(`CREATE INDEX ${name} ON appointment (${column},appointmentDate(10),userStatus,doctorStatus)`);
+    } catch (error) {
+      if (error.code !== 'ER_DUP_KEYNAME') throw error;
+    }
+  }
+  await query(`INSERT INTO app_invoices (appointment_id, patient_name, doctor_name, amount)
+    SELECT a.id,u.fullName,d.doctorName,a.consultancyFees FROM appointment a
+    LEFT JOIN users u ON u.id=a.userId LEFT JOIN doctors d ON d.id=a.doctorId
+    LEFT JOIN app_invoices i ON i.appointment_id=a.id
+    WHERE i.appointment_id IS NULL AND a.consultancyFees >= 0
+    ON DUPLICATE KEY UPDATE appointment_id=app_invoices.appointment_id`);
   await query(`CREATE TABLE IF NOT EXISTS app_sessions (
     token CHAR(64) PRIMARY KEY, role VARCHAR(10) NOT NULL, account_id INT NOT NULL,
     log_id INT, expires_at DATETIME NOT NULL, INDEX (expires_at)

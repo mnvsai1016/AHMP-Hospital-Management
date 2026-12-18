@@ -9,6 +9,7 @@ const logout = document.querySelector('#logout');
 let user;
 let page;
 let generation = 0;
+let stopAvailability;
 
 const menu = {
   patient: { dashboard: 'Overview', booking: 'Book appointment', appointments: 'Appointments', records: 'Medical history', bed: 'My room', profile: 'Profile', password: 'Password' },
@@ -134,8 +135,19 @@ const views = {
   },
   async appointments() {
     const rows = await api('/appointments');
-    return [panel(null, table(rows, appointmentColumns, user.role === 'admin' ? undefined : (row) => {
+    return [panel(null, table(rows, appointmentColumns, (row) => {
       const actions = [];
+      if (row.invoiceId && user.role !== 'doctor') actions.push(onAction('Invoice', async () => {
+        const bill = await api(`/appointments/${row.id}/invoice`);
+        const fee = bill.amount === null ? 'Pending' : `INR ${bill.amount}`;
+        const dialog = modal(`Consultation invoice #${bill.number}`,
+          detail({ Hospital: 'AHMP Hospital', Patient: bill.patient, Doctor: bill.doctor, Visit: bill.visit,
+            Issued: bill.issued, Status: bill.status, 'Consultation fee': fee,
+            'Amount billed': bill.status === 'Void' ? 'INR 0.00' : fee }),
+          action('Print invoice', () => window.print()));
+        dialog.classList.add('invoice');
+      }, true));
+      if (user.role === 'admin') return actions;
       const past = row.date < new Intl.DateTimeFormat('sv-SE').format(new Date());
       if (row.status === 'Scheduled') actions.push(onAction('Cancel', async () => {
         if (confirm('Cancel this appointment?')) await changed(`/appointments/${row.id}/cancel`, 'POST', {}, 'Appointment cancelled.');
@@ -154,7 +166,9 @@ const views = {
     }))];
   },
   async booking() {
+    const entry = generation;
     const doctors = await api('/directory');
+    if (entry !== generation) return [];
     const booking = form([
       ['specialty', 'Specialty', 'select', [...new Set(doctors.map((d) => d.specialty).filter(Boolean))].sort().map((value) => [value, value])],
       ['doctorId', 'Doctor', 'select'], ['date', 'Appointment date', 'date'], ['time', 'Appointment time', 'time'],
@@ -164,11 +178,62 @@ const views = {
     });
     const specialty = booking.elements.specialty;
     const doctor = booking.elements.doctorId;
+    const day = booking.elements.date;
+    const slot = booking.elements.time;
+    const availability = el('p', { role: 'status' });
+    let revision = 0;
+    let latest;
+    let stream;
+    function showAvailability() {
+      slot.setCustomValidity('');
+      if (!latest) return;
+      const taken = latest.booked.includes(slot.value);
+      const past = slot.value && `${day.value}T${slot.value}` <= latest.hospitalTime;
+      const conflict = taken ? 'This time is already booked.' : past ? 'Choose a future time.' : '';
+      slot.setCustomValidity(conflict);
+      const summary = latest.booked.length ? 'Booked times: ' + latest.booked.join(', ') : 'No times booked for this day.';
+      const message = [slot.value && (conflict || 'Selected time is available.'), summary].filter(Boolean).join(' ');
+      if (availability.textContent !== message) availability.textContent = message;
+    }
+    async function refresh() {
+      const current = ++revision;
+      if (!doctor.value || !day.value) return;
+      try {
+        const result = await api('/availability?' + new URLSearchParams({ doctorId: doctor.value, date: day.value }));
+        if (revision !== current) return;
+        latest = result;
+        showAvailability();
+      } catch {
+        if (revision !== current) return;
+        latest = null;
+        slot.setCustomValidity('');
+        availability.textContent = 'Availability could not be refreshed. Your time will be checked when booking.';
+      }
+    }
+    function selectionChanged() {
+      stream?.close();
+      latest = null;
+      slot.setCustomValidity('');
+      availability.textContent = doctor.value && day.value ? 'Checking booked times…' : '';
+      refresh();
+      if (doctor.value && day.value && 'EventSource' in window) {
+        stream = new EventSource('/api/availability/events?' + new URLSearchParams({doctorId: doctor.value, date: day.value}));
+        stream.onmessage = refresh;
+      }
+    }
+    doctor.addEventListener('change', selectionChanged);
+    day.addEventListener('input', selectionChanged);
+    slot.addEventListener('input', showAvailability);
+    const timer = setInterval(() => {
+      if (booking.isConnected && !document.hidden) refresh();
+    }, 5000);
+    stopAvailability = () => { clearInterval(timer); stream?.close(); };
     specialty.addEventListener('change', () => {
       doctor.replaceChildren(el('option', { value: '' }, 'Select…'), ...doctors.filter((row) => row.specialty === specialty.value)
         .map((row) => el('option', { value: row.id }, `${row.name} · ₹${row.fee}`)));
+      selectionChanged();
     });
-    return [panel(null, booking)];
+    return [panel(null, booking, availability)];
   },
   async records() {
     const results = panel(null, recordTable(await api('/records')));
@@ -221,6 +286,8 @@ const views = {
 };
 
 async function render() {
+  stopAvailability?.();
+  stopAvailability = undefined;
   const active = ++generation;
   const items = menu[user.role];
   const requested = location.hash.slice(1);

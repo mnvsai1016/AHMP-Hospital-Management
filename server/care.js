@@ -1,12 +1,19 @@
 import { one, query, transaction } from './db.js';
 import { protect } from './auth.js';
 import { date, email, fail, fields, hospitalDateTime, id, money, phone, time } from './http.js';
+import { EventEmitter } from 'node:events';
+
+// Only publish a change notification after the booking transaction commits.
+const scheduleChanges = new EventEmitter();
+scheduleChanges.setMaxListeners(0);
 
 const appointmentSelect = `SELECT a.id, a.doctorSpecialization AS specialty, a.appointmentDate AS date,
-  a.appointmentTime AS time, a.consultancyFees AS fee, d.doctorName AS doctor, u.fullName AS patient,
+  a.appointmentTime AS time, COALESCE(i.amount,a.consultancyFees) AS fee, i.appointment_id AS invoiceId,
+  d.doctorName AS doctor, u.fullName AS patient,
   CASE WHEN a.userStatus=0 THEN 'Cancelled by patient' WHEN a.doctorStatus=0 THEN 'Cancelled by doctor'
   ELSE COALESCE(o.outcome,'Scheduled') END AS status
   FROM appointment a LEFT JOIN doctors d ON d.id=a.doctorId LEFT JOIN users u ON u.id=a.userId
+  LEFT JOIN app_invoices i ON i.appointment_id=a.id
   LEFT JOIN app_appointment_outcomes o ON o.appointment_id=a.id`;
 const caseFields = ['PatientName', 'PatientContno', 'PatientEmail', 'PatientGender', 'PatientAdd', 'PatientAge', 'PatientMedhis'];
 const recordsSelect = `SELECT p.ID AS id, p.PatientName AS name, p.PatientContno AS phone,
@@ -37,6 +44,41 @@ export function normalizeTime(value) {
 }
 
 export function careRoutes(api) {
+  api.get('/availability/events', protect('patient'), (req, res) => {
+    const key = id(req.query.doctorId) + '/' + date(req.query.date);
+    res.set({ 'Content-Type': 'text/event-stream', 'X-Accel-Buffering': 'no' });
+    res.flushHeaders();
+    const notify = () => res.write('data: changed\n\n');
+    scheduleChanges.on(key, notify);
+    notify();
+    // Reconnect periodically to recheck the session and recover dropped streams.
+    const expiry = setTimeout(() => res.end(), 60000);
+    res.on('close', () => {
+      clearTimeout(expiry);
+      scheduleChanges.off(key, notify);
+    });
+  });
+  api.get('/availability', protect('patient'), async (req, res) => {
+    const doctorId = id(req.query.doctorId);
+    const day = date(req.query.date);
+    const rows = await query(`SELECT appointmentTime FROM appointment
+      WHERE doctorId=? AND appointmentDate=? AND userStatus=1 AND doctorStatus=1`, [doctorId, day]);
+    res.json({ booked: [...new Set(rows.map(row => normalizeTime(row.appointmentTime)).filter(Boolean))].sort(),
+      hospitalTime: hospitalDateTime() });
+  });
+  api.get('/appointments/:id/invoice', protect('patient', 'admin'), async (req, res) => {
+    const args = [id(req.params.id)];
+    const patient = req.user.role === 'patient';
+    if (patient) args.push(req.user.id);
+    const invoice = await one(`SELECT i.appointment_id AS number,i.patient_name AS patient,
+      i.doctor_name AS doctor,i.amount,i.issued_at AS issued,a.appointmentDate AS visit,
+      CASE WHEN a.userStatus=0 OR a.doctorStatus=0 THEN 'Void'
+        WHEN i.amount IS NULL THEN 'Fee pending' ELSE 'Issued' END AS status
+      FROM app_invoices i JOIN appointment a ON a.id=i.appointment_id
+      WHERE a.id=? ${patient ? 'AND a.userId=?' : ''}`, args);
+    if (!invoice) fail(404, 'Invoice unavailable for this appointment.');
+    res.json(invoice);
+  });
   api.get('/appointments', protect(), async (req, res) => {
     const scope = { patient: 'WHERE a.userId=?', doctor: 'WHERE a.doctorId=?', admin: '' };
     res.json(await query(`${appointmentSelect} ${scope[req.user.role]} ORDER BY a.appointmentDate DESC,a.id DESC`,
@@ -51,24 +93,39 @@ export function careRoutes(api) {
     const slot = time(req.body.time);
     if (`${day}T${slot}` <= hospitalDateTime()) fail(400, 'Choose an appointment in the future.');
     await transaction(async (connection) => {
-      const doctor = await one('SELECT specilization,docFees FROM doctors WHERE id=? FOR UPDATE', [doctorId], connection);
+      const patient = await one('SELECT id FROM users WHERE id=? FOR UPDATE', [req.user.id], connection);
+      if (!patient) fail(404, 'Patient not found.');
+      const doctor = await one('SELECT doctorName,specilization,docFees FROM doctors WHERE id=? FOR UPDATE', [doctorId], connection);
       if (!doctor) fail(404, 'Doctor not found.');
       const slots = await query(`SELECT appointmentTime FROM appointment
         WHERE doctorId=? AND appointmentDate=? AND userStatus=1 AND doctorStatus=1`, [doctorId, day], connection);
       if (slots.some((item) => normalizeTime(item.appointmentTime) === slot)) fail(409, 'That time is already booked.');
-      await query(`INSERT INTO appointment (doctorSpecialization,doctorId,userId,consultancyFees,
+      const visits = await query(`SELECT appointmentTime FROM appointment
+        WHERE userId=? AND appointmentDate=? AND userStatus=1 AND doctorStatus=1`, [patient.id, day], connection);
+      if (visits.some(item => normalizeTime(item.appointmentTime) === slot)) fail(409, 'You already have an appointment at this time.');
+      if (`${day}T${slot}` <= hospitalDateTime()) fail(400, 'Choose an appointment in the future.');
+      const amount = doctor.docFees == null || doctor.docFees === '' ? null : money(String(doctor.docFees));
+      const booked = await query(`INSERT INTO appointment (doctorSpecialization,doctorId,userId,consultancyFees,
         appointmentDate,appointmentTime,userStatus,doctorStatus) VALUES (?,?,?,?,?,?,1,1)`,
-      [doctor.specilization, doctorId, req.user.id, doctor.docFees, day, slot], connection);
+      [doctor.specilization, doctorId, req.user.id, amount, day, slot], connection);
+      await query(`INSERT INTO app_invoices (appointment_id,patient_name,doctor_name,amount)
+        VALUES (?,?,?,?)`, [booked.insertId, req.user.name, doctor.doctorName, amount], connection);
     });
+    scheduleChanges.emit(doctorId + '/' + day);
     res.sendStatus(201);
   });
   api.post('/appointments/:id/cancel', protect('patient', 'doctor'), async (req, res) => {
     const patient = req.user.role === 'patient';
-    const result = await query(`UPDATE appointment a SET ${patient ? 'userStatus' : 'doctorStatus'}=0
-      WHERE a.id=? AND ${patient ? 'userId' : 'doctorId'}=? AND userStatus=1 AND doctorStatus=1
-      AND NOT EXISTS (SELECT 1 FROM app_appointment_outcomes o WHERE o.appointment_id=a.id)`,
-    [id(req.params.id), req.user.id]);
-    if (!result.affectedRows) fail(404, 'Active appointment not found.');
+    const appointmentId = id(req.params.id);
+    const cancelled = await transaction(async connection => {
+      const result = await query(`UPDATE appointment a SET ${patient ? 'userStatus' : 'doctorStatus'}=0
+        WHERE a.id=? AND ${patient ? 'userId' : 'doctorId'}=? AND userStatus=1 AND doctorStatus=1
+        AND NOT EXISTS (SELECT 1 FROM app_appointment_outcomes o WHERE o.appointment_id=a.id)`,
+      [appointmentId, req.user.id], connection);
+      if (!result.affectedRows) fail(404, 'Active appointment not found.');
+      return one('SELECT doctorId,appointmentDate FROM appointment WHERE id=?', [appointmentId], connection);
+    });
+    scheduleChanges.emit(cancelled.doctorId + '/' + cancelled.appointmentDate);
     res.sendStatus(204);
   });
   api.post('/appointments/:id/outcome', protect('doctor'), async (req, res) => {
