@@ -25,6 +25,10 @@ For patient and doctor password recovery, set `PUBLIC_URL`, `SMTP_URL` and `MAIL
 
 The Docker image starts the Node.js application on port 8000 by default and connects to your existing MySQL server. Pass database settings through environment variables. Set `DB_CA_FILE` to a mounted CA certificate for a TLS-verified connection to a remote database. The container uses secure session cookies, so serve it over HTTPS through your reverse proxy.
 
+## Vercel frontend and Render API
+
+The Vercel production project builds the static frontend from `main` with `node scripts/build-vercel.mjs`. Its `/api/*` rewrite forwards requests to the live Render service. Both sites use the same Aiven MySQL database through that service.
+
 ## Booking and consultation invoices
 
 The booking form checks a doctor's booked times for the selected date. Bookings and cancellations notify other open forms on the same server, with a five-second refresh for reconnects and other instances. Availability reflects appointment bookings. The portal does not maintain a clinical duty roster.
