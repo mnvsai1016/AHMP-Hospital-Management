@@ -1,5 +1,7 @@
 # AHMP Hospital Management Portal
 
+**Live portal** · [Vercel](https://ahmp-hospital.vercel.app/) · [Render](https://ahmp-hospital.onrender.com/)
+
 AHMP uses HTML, CSS and browser JavaScript, with an Express API on Node.js and a MySQL database.
 
 Patients can register, book and cancel visits, confirm reminders, see their medical history and check their room allocation. Doctors can manage appointments and patient records, enter vitals and prescriptions, and record attendance outcomes. Administrators can manage doctors, specialties and patient accounts, view appointment and login histories, search and report on patient records, allocate beds, handle inquiries and send no-show reminders.
